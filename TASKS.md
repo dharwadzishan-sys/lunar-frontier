@@ -53,6 +53,8 @@ Complete and review Phase 1 on Day 1. On Day 2, reserve the last 90 minutes for 
 
 ## Mission Planner extension
 
+- Vercel preparation. Added a frontend rewrite for API requests to the live Render backend. Vercel import and deployed request verification remain open.
+
 - Render preparation. Added a Java-only multi-stage Dockerfile that binds to the Render port, plus a Docker context restricted to Java source and Maven configuration. Render deploy and container verification remain open.
 
 - Supabase setup. Added the PostgreSQL JDBC driver, a `supabase` Spring profile, and a repeatable SQL Editor script for the private `lunar` schema. Verified with local PostgreSQL 17 that the schema can run twice, both practice rankings and planner search work, duplicate saves return the original ID, conflicting keys return 409, and both kinds of saved snapshot survive a Java restart. Applying the SQL script to the user's Supabase project and checking hosted connectivity remain open.

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://lunar-frontier.onrender.com/api/:path*"
+    }
+  ]
+}
