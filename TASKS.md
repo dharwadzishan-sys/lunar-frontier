@@ -48,3 +48,16 @@ Complete and review Phase 1 on Day 1. On Day 2, reserve the last 90 minutes for 
 - Resource cleanup and database restart check. Recycled the unused Node `backend/` directory. Mission History now stores run summaries in browser memory and reads full snapshots from MySQL. Configured a default four-connection JDBC limit and a five-second acquisition timeout. The React production build passed. Against an isolated MySQL instance, two Spring Boot launches left exactly four seeded sites, a repeated save returned the same ID, and the complete saved snapshot matched after restart. Browser layout, keyboard, and recovery checks remain open.
 
 - P3-02 guide prepared in `README.md`. Cross-checked startup configuration, the eight screen names, controls, and walkthrough values against the source and verified database results. A fresh-machine setup and full browser rehearsal remain open.
+
+- P1-03 example missions. Overview now offers a Balanced landing survey and a Solar-powered surface mission. Each opens Recommendations using its existing Java profile. `npm.cmd run build` passed. Browser walkthrough remains open.
+
+## Mission Planner extension
+
+- Render preparation. Added a Java-only multi-stage Dockerfile that binds to the Render port, plus a Docker context restricted to Java source and Maven configuration. Render deploy and container verification remain open.
+
+- Supabase setup. Added the PostgreSQL JDBC driver, a `supabase` Spring profile, and a repeatable SQL Editor script for the private `lunar` schema. Verified with local PostgreSQL 17 that the schema can run twice, both practice rankings and planner search work, duplicate saves return the original ID, conflicting keys return 409, and both kinds of saved snapshot survive a Java restart. Applying the SQL script to the user's Supabase project and checking hosted connectivity remain open.
+
+- Map UI follow-up. Generated a shaded overhead view from the archived LOLA elevation crop, retained a tilted relief option, and improved map controls and candidate labels. Explorer now highlights the imagery and offers quick site selection. The production build and Maven resource copy passed. In-app browser checks verified Explorer selection synced with the inspector, the link to Mission Planner worked, and the solar search displayed the updated terrain with Area 8 still first.
+
+- Implemented the mission-first flow with two presets, a skippable Moon fly-in, 3D terrain, footprint filtering, comparison, and saved assessment lookup. The original theme and practice simulation remain available. Bundled nine Shackleton footprints derived from NASA LOLA and LROC data, with a reproducible preparation script and source notes in `README.md`.
+- `npm.cmd run build` and `mvn -o compile` passed. Live Spring Boot and isolated MySQL checks verified that a stricter terrain rule changed which areas qualified, retrying a save returned the same ID, retrieval preserved the selection and dataset version, and the practice ranking still worked. The in-app browser verified keyboard activation of the search, fly-in completion, visible comparisons, save, and reopen. Supabase deployment and a full breakpoint review remain open.

@@ -15,7 +15,7 @@ export default function Explorer() {
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState(center)
   const [layerPanel, setLayerPanel] = useState(false)
-  const [layers, setLayers] = useState({ imagery: true, grid: true, markers: true, halos: false })
+  const [layers, setLayers] = useState({ imagery: true, grid: false, markers: true, halos: false })
   const frame = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; x: number; y: number; pan: typeof center } | null>(null)
   const selected = ranked.find(result => result.site.id === params.get('site')) ?? ranked[0]
@@ -56,10 +56,10 @@ export default function Explorer() {
   }
 
   return <>
-    <PageTitle title="Mission Explorer" description="Inspect simulated landing sites across a lunar south pole terrain view." action={<Link to="/sites" className="button secondary"><MapPin size={16} /> View sites</Link>} />
+    <PageTitle title="Mission Explorer" description="Inspect the four practice sites on the Shackleton crater mosaic." action={<Link to="/planner" className="button secondary"><Compass size={16} /> Open Mission Planner</Link>} />
     <div className="explorer-layout">
       <section className="terrain-panel" aria-label="Lunar terrain explorer">
-        <div className="terrain-toolbar"><div><Compass size={18} /><strong>South Polar Region</strong></div><span>TRAINING OVERLAY</span></div>
+        <div className="terrain-toolbar"><div><Compass size={18} aria-hidden /><strong>Shackleton Crater</strong></div><span>Simulated site markers</span></div>
         <div ref={frame} className={`map-viewport ${zoom > 1 ? 'pannable' : ''}`} onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={() => { drag.current = null }}>
           <div className="map-world" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
             {layers.imagery && <img draggable={false} src="./shackleton.jpg" alt="Shackleton crater mosaic from LROC and ShadowCam" className="map-image" />}
@@ -67,8 +67,8 @@ export default function Explorer() {
             {layers.markers && ranked.map(result => {
               const point = position(result.site)
               const active = selected?.site.id === result.site.id
-              return <button type="button" key={result.site.id} aria-label={`Inspect ${result.site.name}, ${result.risk}`} aria-pressed={active} className={`map-marker ${riskTone(result.risk)} ${layers.halos ? 'has-halo' : ''}`} style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%`, transform: `translate(-50%, -50%) scale(${1 / zoom})` }} onClick={() => setParams({ site: result.site.id }, { replace: true })}>
-                <span className="marker-point"><Crosshair size={16} /></span><span className="marker-label">{result.site.name}</span>
+              return <button type="button" key={result.site.id} aria-label={`Inspect ${result.site.name}, ${result.risk}`} aria-pressed={active} className={`map-marker ${riskTone(result.risk)} ${layers.halos ? 'has-halo' : ''}`} style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%`, transform: `translate(-50%, -50%) scale(${1 / zoom})` }} onClick={() => focusSite(result.site)}>
+                <span className="marker-point" aria-hidden>{result.site.id}</span><span className="marker-label">{result.site.name}</span>
               </button>
             })}
           </div>
@@ -83,6 +83,12 @@ export default function Explorer() {
             return <label key={layer}><input type="checkbox" checked={layers[layer]} onChange={event => setLayers({ ...layers, [layer]: event.target.checked })} />{label}</label>
           })}</fieldset>}
           <div className="map-scale" aria-label={`Map magnification ${zoom} times`}>{zoom.toFixed(1)}×</div>
+        </div>
+        <div className="explorer-site-strip" role="group" aria-label="Inspect a candidate">
+          {data.sites.map(site => <button key={site.id} type="button" aria-pressed={site.id === selected?.site.id} onClick={() => focusSite(site)}>
+            <MapPin size={14} aria-hidden />{site.name}
+          </button>)}
+          <Link to="/sites">All site measurements</Link>
         </div>
         <div className="terrain-legend">{riskClasses.map(risk => <span key={risk} className={riskTone(risk)}><i className="dot" />{risk}</span>)}<a href="https://www.nasa.gov/missions/lro/nasa-moon-camera-mosaic-sheds-light-on-lunar-south-pole/" target="_blank" rel="noreferrer">LROC / ShadowCam imagery</a></div>
       </section>

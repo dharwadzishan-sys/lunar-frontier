@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -27,10 +28,13 @@ public class LandingService {
 
     private final JdbcTemplate database;
     private final ObjectMapper json;
+    private final boolean postgresql;
 
-    public LandingService(JdbcTemplate database, ObjectMapper json) {
+    public LandingService(JdbcTemplate database, ObjectMapper json,
+                          @Value("${lunar.database.postgresql:false}") boolean postgresql) {
         this.database = database;
         this.json = json;
+        this.postgresql = postgresql;
     }
 
     public List<Site> sites() {
@@ -86,14 +90,18 @@ public class LandingService {
             throw new IllegalStateException("Could not serialize analysis", exception);
         }
 
-        database.update("""
+        String insert = postgresql ? """
+            INSERT INTO analysis_runs (id, mission_id, idempotency_key, profile, model_version, created_at, snapshot)
+            VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSONB))
+            ON CONFLICT (idempotency_key) DO NOTHING
+            """ : """
             INSERT INTO analysis_runs (id, mission_id, idempotency_key, profile, model_version, created_at, snapshot)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE id = analysis_runs.id
-            """, id, MISSION_ID, canonicalKey, profile, MODEL_VERSION, createdAt, snapshot);
-        return database.queryForObject("""
-            SELECT profile, snapshot FROM analysis_runs WHERE idempotency_key = ? FOR UPDATE
-            """, (row, index) -> {
+            """;
+        database.update(insert, id, MISSION_ID, canonicalKey, profile, MODEL_VERSION, createdAt, snapshot);
+        String lookup = "SELECT profile, snapshot FROM analysis_runs WHERE idempotency_key = ?";
+        return database.queryForObject(postgresql ? lookup : lookup + " FOR UPDATE", (row, index) -> {
                 if (!profile.equals(row.getString("profile"))) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Key already used with a different profile");
                 }

@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS analysis_runs (
     FOREIGN KEY (mission_id) REFERENCES missions(id)
 );
 
+CREATE TABLE IF NOT EXISTS planner_runs (
+    id CHAR(36) PRIMARY KEY,
+    request_key CHAR(36) NOT NULL UNIQUE,
+    snapshot JSON NOT NULL
+);
+
 INSERT INTO missions (id, name)
 VALUES (1, 'Chandrayaan Simulation')
 ON DUPLICATE KEY UPDATE id = missions.id;

@@ -50,7 +50,27 @@ Wait for `Started LunarApplication` in the terminal, then open [Lunar Frontier](
 
 For frontend development, run `npm.cmd run dev` from `frontend/` in a second terminal while Java runs on port 8080. Open the URL Vite prints. Vite forwards API requests to Spring Boot.
 
+## Use Supabase instead of local MySQL
+
+1. In your Supabase project, open **SQL Editor** and run the contents of [schema-supabase.sql](src/main/resources/schema-supabase.sql). It creates the `lunar` schema, the four project tables, and the four practice sites. Running it again preserves saved rows. Keep the `lunar` schema out of the Data API's exposed schemas.
+2. In Supabase, open **Connect**, select **Session pooler**, and view the **JDBC** details. Copy the host, port, and username exactly. Use the database password for the selected database role. The project owner connection shown in the dashboard works for the first local check.
+3. Build the frontend as described above. Then, from the project root in PowerShell, set the connection details and launch Java with the `supabase` profile:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = 'supabase'
+$env:LUNAR_DB_URL = 'jdbc:postgresql://YOUR-POOLER-HOST:5432/postgres?sslmode=require'
+$env:LUNAR_DB_USER = Read-Host 'Supabase pooler username'
+$dbPassword = Read-Host 'Supabase database password' -AsSecureString
+$env:LUNAR_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $dbPassword).Password
+mvn spring-boot:run
+```
+
+4. Open the dashboard and save one practice analysis and one Mission Planner assessment. Copy both run IDs, restart Java with the same settings, and reopen them. If another app is already on port 8080, set `$env:SERVER_PORT = '8082'` before launching and open that port.
+
+For deployment, use these same environment variables on the Java host. Keep the database password out of Vercel, frontend builds, source files, and chat. Remove `SPRING_PROFILES_ACTIVE` from the current shell and restore the MySQL connection values to switch back. Supabase starts with fresh seeded candidates. Existing MySQL saved runs stay in MySQL until explicitly migrated.
+
 ## What each screen does
+
 
 | Screen | What you can do |
 |---|---|
@@ -66,6 +86,17 @@ For frontend development, run `npm.cmd run dev` from `frontend/` in a second ter
 Use **Ctrl+K** to search for a workspace or landing site. Imagery provides terrain context. Site positions, measurements, and suitability scores are for the academic simulation.
 
 ## Walkthroughs
+
+### Plan a mission with lunar orbiter data
+
+1. Choose **Plan a lunar mission** on Overview. Select a solar-powered or balanced example to load classroom defaults.
+2. Set the square footprint size, slope limit, minimum share of terrain within that limit, and the preference among qualifying areas.
+3. Choose **Find landing sites**. Watch the fly-in or select **Skip fly-in**. Use the terrain, slope, and illumination layers to inspect the suggested areas.
+4. Compare two areas, select one that meets the terrain requirement, and save the assessment. Use the run ID in **Planner history** to reopen it.
+
+The planner evaluates nine grid footprints in a 7.5 km square Shackleton rim study crop. It uses the 5 m [LOLA Site04 elevation and slope products](https://pgda.gsfc.nasa.gov/products/78) and 100 m [LROC archive-period illumination product](https://data.lroc.im-ldi.com/lroc/view_rdr/WAC_POLE_ILL_TWI_SOUTH). The terrain view uses downsampled elevations with exaggerated relief. The globe texture is from the [NASA Scientific Visualization Studio CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/). Candidate grid coordinates are in meters in the lunar south polar stereographic grid. Illumination is an average of the archive product over the footprint, with the original 100 m grid sampled by the terrain cells. Communications and small obstacles are outside the checks. The existing four-site simulation remains available from Overview.
+
+The processed data is included in the repository. To regenerate it, download the Site04 slope and elevation GeoTIFFs and the original WAC illumination PDS IMG from the sources above, name them `slope.tif`, `surface.tif`, and `light.img`, then run `python scripts/prepare-shackleton.py <downloads-directory>` with NumPy and Pillow installed.
 
 ### Inspect and compare landing sites
 

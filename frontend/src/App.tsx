@@ -16,9 +16,11 @@ const Comparison = lazy(() => import('./pages/Comparison'))
 const Recommendations = lazy(() => import('./pages/Recommendations'))
 const MissionHistory = lazy(() => import('./pages/MissionHistory'))
 const Settings = lazy(() => import('./pages/Settings'))
+const MissionPlanning = lazy(() => import('./pages/MissionPlanning'))
 
 const routes = [
   { to: '/', label: 'Overview', short: 'Overview', icon: LayoutGrid },
+  { to: '/planner', label: 'Mission Planner', short: 'Planner', icon: Target },
   { to: '/explorer', label: 'Mission Explorer', short: 'Explorer', icon: Compass },
   { to: '/sites', label: 'Landing Sites', short: 'Sites', icon: MapPin },
   { to: '/analysis', label: 'Risk Analysis', short: 'Analysis', icon: Activity },
@@ -56,6 +58,7 @@ export function App() {
   useSmoothPageScroll(location.pathname)
   const { label: current, icon: CurrentIcon } = routes.find(route => route.to === location.pathname) ?? routes[0]
   const hasCandidates = data.sites.length > 0
+  const planning = location.pathname === '/planner'
   const normalizedQuery = query.trim().toLowerCase()
   const siteResults = data.sites.filter(site => `${site.name} ${site.id} ${coordinates(site)}`.toLowerCase().includes(normalizedQuery))
   const pageResults = routes.filter(route => route.label.toLowerCase().includes(normalizedQuery))
@@ -95,7 +98,7 @@ export function App() {
         <CurrentIcon size={17} aria-hidden /><span>{current}</span><ChevronDown size={14} aria-hidden />
       </button>
       <div className="topbar-right">
-        <div className="mission-status" data-ready={hasCandidates} title={hasCandidates ? 'Analysis ready' : 'No candidates'}><span className="dot" /><span className="mission-status-text">{hasCandidates ? 'Analysis ready' : 'No candidates'}</span></div>
+        {!planning && <div className="mission-status" data-ready={hasCandidates} title={hasCandidates ? 'Analysis ready' : 'No candidates'}><span className="dot" /><span className="mission-status-text">{hasCandidates ? 'Analysis ready' : 'No candidates'}</span></div>}
         <div className="topbar-actions" role="group" aria-label="Workspace controls">
           <button className="bar-control search-trigger" onClick={() => { setQuery(''); showOverlay('search') }} aria-label="Search workspace" aria-haspopup="dialog"><Search size={17} aria-hidden /><span>Search</span><kbd>Ctrl K</kbd></button>
         </div>
@@ -103,16 +106,16 @@ export function App() {
       {!reduced && <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} aria-hidden />}
     </header>
     <main id="main-content" className="main-content" tabIndex={-1}>
-      <label className="field mission-priority"><span>Mission priority</span>
+      {!planning && <><label className="field mission-priority"><span>Mission priority</span>
         <Select value={profile} disabled={busy} onChange={event => setProfile(event.target.value as Profile)}>
           <option value="balanced">{profiles.balanced}</option><option value="power">{profiles.power}</option>
         </Select>
       </label>
       {loading && <p className="panel detail-panel" role="status">Loading {profiles[profile]} rankings…</p>}
-      {error && <div className="panel detail-panel"><p role="alert">{error}</p><button className="button secondary" onClick={reload}>Retry rankings</button></div>}
+      {error && <div className="panel detail-panel"><p role="alert">{error}</p><button className="button secondary" onClick={reload}>Retry rankings</button></div>}</>}
       <motion.div key={location.pathname} className="page" initial={reduced ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
         <Suspense fallback={<div className="panel route-loading" role="status">Loading {current.toLowerCase()}…</div>}>
-          <Routes><Route path="/" element={<Overview />} /><Route path="/explorer" element={<Explorer />} /><Route path="/sites" element={<LandingSites />} /><Route path="/analysis" element={<RiskAnalysis />} /><Route path="/comparison" element={<Comparison />} /><Route path="/recommendations" element={<Recommendations />} /><Route path="/history" element={<MissionHistory />} /><Route path="/settings" element={<Settings />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>
+          <Routes><Route path="/" element={<Overview />} /><Route path="/planner" element={<MissionPlanning />} /><Route path="/explorer" element={<Explorer />} /><Route path="/sites" element={<LandingSites />} /><Route path="/analysis" element={<RiskAnalysis />} /><Route path="/comparison" element={<Comparison />} /><Route path="/recommendations" element={<Recommendations />} /><Route path="/history" element={<MissionHistory />} /><Route path="/settings" element={<Settings />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>
         </Suspense>
       </motion.div>
       <footer className="app-footer"><span>LUNAR FRONTIER <span className="footer-divider">/</span> Academic simulation · Abbas, Vishwas, Sutej and Abdulla</span><span>Lunar Landing Site Selection &amp; Risk Analysis System</span></footer>

@@ -1,12 +1,27 @@
 import { useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { BadgeCheck, CircleAlert, Compass, Crosshair, MapPin, Mountain, ScanLine, ShieldCheck, Sun, Target } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { BentoGrid, BentoGridItem, CardSpotlight, NumberTicker } from '../components/registry'
 import { useScrollReveal } from '../components/scroll-motion'
 import { DetailLink, EmptyState, Meter, PageTitle, RiskBadge, SectionTitle } from '../components/ui'
 import { useMission } from '../mission/context'
-import { coordinates, missionName, rankingReason, riskTone, type Assessment } from '../mission/model'
+import { coordinates, missionName, rankingReason, riskTone, type Assessment, type Profile } from '../mission/model'
+
+const exampleMissions = [
+  {
+    profile: 'balanced',
+    title: 'Balanced landing survey',
+    question: 'Which site has the best mix of gentle terrain and available sunlight?',
+    icon: Mountain,
+  },
+  {
+    profile: 'power',
+    title: 'Solar-powered surface mission',
+    question: 'Which site moves into first place when sunlight counts for 60% of the score?',
+    icon: Sun,
+  },
+] satisfies { profile: Profile; title: string; question: string; icon: typeof Sun }[]
 
 export function SiteSignals({ assessment }: { assessment: Assessment }) {
   const [crater, slope, sunlight] = assessment.factors
@@ -30,7 +45,8 @@ function Candidate({ assessment, featured }: { assessment: Assessment; featured:
 }
 
 export function Overview() {
-  const { data, ranked } = useMission()
+  const { data, ranked, busy, setProfile } = useMission()
+  const navigate = useNavigate()
   const hero = useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: hero, offset: ['start 25%', 'end start'] })
@@ -49,9 +65,29 @@ export function Overview() {
       <div className="hero-content"><p className="hero-eyebrow"><span /> {missionName.toUpperCase()}</p>
         <h2 id="hero-title">Find the right<br /> place to land.</h2>
         <p className="hero-description">Explore lunar terrain, evaluate surface conditions and identify suitable landing locations through intelligent risk analysis.</p>
-        <Link className="button hero-button" to="/explorer"><Compass size={18} /> Open Mission Explorer</Link>
+        <div className="button-group">
+          <Link className="button hero-button" to="/planner"><Target size={18} /> Plan a lunar mission</Link>
+          <Link className="button dark-secondary" to="/explorer"><Compass size={18} /> Practice on the map</Link>
+        </div>
       </div>
       <p className="hero-credit">LUNAR SOUTH POLE <span /> LROC / SHADOWCAM</p>
+    </section>
+
+    <section className="page-section" aria-label="Example missions">
+      <SectionTitle title="Try an example mission" description="Choose a scenario and see what the same four simulated landing sites can tell you." />
+      <div className="example-missions">
+        {exampleMissions.map(({ profile, title, question, icon: Icon }) => (
+          <article className="panel detail-panel example-mission" key={profile}>
+            <Icon size={22} aria-hidden />
+            <h3>{title}</h3>
+            <p>{question}</p>
+            <button className="button secondary" type="button" disabled={busy} onClick={() => {
+              setProfile(profile)
+              navigate('/recommendations')
+            }}>Try {title}</button>
+          </article>
+        ))}
+      </div>
     </section>
 
     <BentoGrid className="telemetry" >

@@ -123,6 +123,8 @@ Use the existing graphite mission-control layout, warm-white lunar schematic and
 
 ## 10. Development phases
 
+The approved Mission Planner extension adds a separate Shackleton study-area workflow using published LOLA and LROC data. It evaluates square footprints against selectable classroom terrain requirements, orders qualifying areas by the selected preference, and saves the decision with its measured evidence and dataset version. The existing four-site scoring contract remains the practice workflow.
+
 | Phase | Task IDs | Time box | Deliverable and exit gate |
 |---|---|---|---|
 | 1 · UI/UX | P1-01 through P1-03 | Day 1 | Review the existing interactive prototype at 390 and 1440 px, run a keyboard pass and confirm both profile outcomes. Finish review before starting integration |
